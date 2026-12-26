@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PRATİKON">
+<meta name="theme-color" content="#1f3864">
+<title>PRATİKON</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<script>
+// iPhone, simgeyi eklerken açık olan adresi (kişisel bağlantı) saklar; Android'de bağlantı telefonda tutulur
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'manifest.json') + '">');
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { display: flex; flex-direction: column; background: #f2f4f7; color: #1d2433; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; padding-top: env(safe-area-inset-top); }
+  iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
+  #b { background: #1f3864; color: #fff; padding: 12px 14px; font-size: 16px; line-height: 1.45; text-align: center; }
+  #b button { display: block; width: 100%; min-height: 50px; margin-top: 8px; border: 0; border-radius: 12px; background: #ffc93c; color: #1c1500; font-weight: 700; font-size: 17px; line-height: 1.2; font-family: inherit; }
+  #b .k { background: none; color: #cdd8ee; min-height: 44px; margin-top: 2px; font-size: 14px; font-weight: 400; }
+  #y { margin: auto; padding: 24px; text-align: center; font-size: 18px; line-height: 1.5; }
+  #n { flex: 1; overflow: auto; padding: 18px; text-align: center; }
+  #n .kart { background: #fff; border-radius: 16px; padding: 20px 16px; max-width: 420px; margin: 0 auto 12px; }
+  #n p { margin: 0 0 4px; font-size: 21px; font-weight: 700; line-height: 1.35; } #n small { display: block; font-size: 14px; color: #5b6475; line-height: 1.45; }
+  #n input { width: 100%; height: 84px; margin: 16px 0 4px; border: 2px solid #b8c1d1; border-radius: 14px; background: #fff; color: #1d2433; text-align: center; font-family: inherit; font-size: 46px; font-weight: 700; letter-spacing: 12px; }
+  #n button { display: block; width: 100%; min-height: 54px; margin-top: 10px; border: 0; border-radius: 12px; background: #1f3864; color: #fff; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.3; padding: 8px; }
+  #n button small { color: #cdd8ee; font-weight: 400; } #n .acik { background: #e4e8ef; color: #1d2433; } #n .acik small { color: #4a5365; }
+  #n .iyi { background: #1b7a45; color: #fff; } #n .iyi p { font-size: 25px; } #n .iyi small { color: #d9f0e2; } #n .kotu { background: #fdecea; }
+  #d { display: flex; align-items: center; gap: 8px; background: #ffc93c; color: #1c1500; padding: 6px 10px; font-size: 14px; }
+  #d span { flex: 1; } #d button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: #1c1500; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; }
+  #n .kucuk { background: none; color: #1f3864; font-size: 14px; font-weight: 400; text-decoration: underline; min-height: 48px; margin-top: 14px; }
+  #n .kucuk small { color: #5b6475; font-size: 13px; }
+  #a { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #f2f4f7; font-size: 20px; font-weight: 700; } #a small { font-size: 15px; font-weight: 400; color: #5b6475; }
+  #a i { width: 38px; height: 38px; border-radius: 50%; border: 4px solid #cdd5e3; border-top-color: #1f3864; animation: don 1s linear infinite; } @keyframes don { to { transform: rotate(360deg); } }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="d" hidden><b>DENEME</b><span>kayda geçmez</span><button id="dK" hidden></button><button id="dS">SIFIRLA</button><button id="dC">ÇIK</button></div>
+<div id="b" hidden></div>
+<div id="n" hidden></div>
+<div id="a" hidden><i></i>Açılıyor…<small>Loading…</small></div>
+<div id="y" hidden><b>Bağlantı eksik</b><br>Yöneticinden kişisel bağlantını iste.</div>
+<script>
+var q = new URLSearchParams(location.search), $ = function (i) { return document.getElementById(i); };
+function al(n) { try { return localStorage.getItem(n) || ''; } catch (e) { return ''; } }
+function yaz(n, v) { try { localStorage.setItem(n, v); } catch (e) {} }
+var A = q.get('a') || '', K = q.get('k') || '', Y = q.get('y') || '';
+if (/^[\w-]{20,120}$/.test(A) && /^\w{6,40}$/.test(K || Y)) yaz('kapi', JSON.stringify({ a: A, k: K, y: Y }));
+var S = {}; try { S = JSON.parse(al('kapi') || '{}'); } catch (e) {}
+// yönetici personel sayfasını kendi telefonunda dener (kayda geçmez)
+var DENEME = !!S.y && /^[A-Za-z0-9]{12}$/.test(al('deneme'));
+if (DENEME) S = { a: S.a, k: al('deneme'), y: '' };
+var U = S.a ? 'https://script.google.com/macros/s/' + S.a + '/exec' : '', ANAHTAR = '';
+
+var KISI = !!U && !S.y, cerceve = null, hazir = false, gidiyor = false, bekci = 0, uyari = false;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});   // sayfa internetsiz de açılsın
+
+function sayfa() {                               // asıl sayfa (internet varken)
+  $('n').hidden = true;
+  if (cerceve) return;
+  hazir = false;
+  cerceve = document.createElement('iframe');
+  cerceve.src = U + (S.y ? '?y=' + S.y : '?k=' + S.k);
+  cerceve.allow = 'camera; clipboard-write'; cerceve.title = 'PRATİKON';
+  document.body.appendChild(cerceve);
+  $('a').hidden = false; clearTimeout(bekci);
+  bekci = setTimeout(function () {               // beyaz ekranda kalınmasın
+    $('a').hidden = true;
+    if (cerceve && !hazir && (uyari = true)) serit('Sayfa açılmadıysa tekrar açınız.\nIf the page did not open, try again.', 'TEKRAR AÇ', function () { serit(''); sayfaKapat(); sayfa(); });
+  }, 15000);
+}
+function acildiMi() { hazir = true; clearTimeout(bekci); if (!$('a').hidden) $('a').hidden = true; if (uyari) { uyari = false; serit(''); } }
+var gizlendi = 0;
+function tazele(dk) { if (cerceve && gizlendi && Date.now() - gizlendi > dk * 60000) { gizlendi = 0; sayfaKapat(); sayfa(); } }
+function sayfaKapat() { clearTimeout(bekci); $('a').hidden = true; if (cerceve) { cerceve.remove(); cerceve = null; } }
+function iste(adres, ayar, sn) {                 // cevap gelmezse beklemeyi bırakır
+  return new Promise(function (tamam, olmadi) {
+    var z = setTimeout(function () { olmadi(new Error('süre')); }, sn * 1000);
+    fetch(adres, ayar).then(function (r) { return r.json(); }).then(function (r) { clearTimeout(z); tamam(r); }, function (x) { clearTimeout(z); olmadi(x); });
+  });
+}
+if (!U) $('y').hidden = false;
+else if (!KISI) { sayfa(); yetki(); }
+else if (navigator.onLine === false) netYok();
+else if (kuyruk().length) { bekleyenGonder(); }
+else { sayfa(); yetki(); }
+function yetki() {
+  iste(U + '?b=1&k=' + (S.k || S.y), undefined, 15).then(function (r) { if (r.izin && r.anahtar && !ANAHTAR) { ANAHTAR = r.anahtar; basla(); } })
+    .catch(function () { if (KISI && !hazir) netYok(); });
+}
+
+/* ---- İNTERNET YOKKEN: kod telefonda bekler, internet gelince kendiliğinden gönderilir */
+function kuyruk() { try { return JSON.parse(al('kuyruk') || '[]').filter(function (x) { return x.k === S.k; }); } catch (e) { return []; } }
+function kuyrukYaz(l) { yaz('kuyruk', JSON.stringify(l)); return al('kuyruk') === JSON.stringify(l); }
+function ekle(kod, t, c) {
+  var l = kuyruk(), son = l[l.length - 1];
+  if (son && t - son.t < 120000 && son.kod === kod) return true;
+  l.push({ k: S.k, kod: kod, t: t, c: c || '' });
+  return kuyrukYaz(l);
+}
+function oge(tur, yazi, sinif) { var x = document.createElement(tur); if (yazi) x.textContent = yazi; if (sinif) x.className = sinif; return x; }
+function kart(sinif, l) { var k = oge('div', '', 'kart ' + (sinif || '')); l.forEach(function (x) { k.appendChild(x); }); return k; }
+function dugme(tr, en, is, sinif) { var d = oge('button', tr, sinif); if (en) d.appendChild(oge('small', en)); d.onclick = is; return d; }
+function goster(l) { serit(''); sayfaKapat(); var n = $('n'); n.textContent = ''; l.forEach(function (x) { n.appendChild(x); }); n.hidden = false; }
+function saatte(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+
+function netYok() {
+  var l = kuyruk();
+  if (l.length && Date.now() - l[l.length - 1].t < 1800000) alindi(l[l.length - 1].t); else kodIste();
+}
+function kodIste() {
+  var g = oge('input'), not = oge('small');
+  g.type = 'text'; g.inputMode = 'numeric'; g.maxLength = 3; g.autocomplete = 'off'; g.setAttribute('aria-label', 'Kod');
+  g.oninput = function () {
+    g.value = g.value.replace(/\D/g, '').slice(0, 3);
+    if (g.value.length < 3) return;
+    var t = Date.now();
+    if (ekle(g.value, t)) { alindi(t); dene(); }
+    else { g.value = ''; not.textContent = 'Kod saklanamadı. Lütfen yöneticinize haber verin. / Could not save. Please tell your manager.'; }
+  };
+  goster([kart('', [oge('p', 'Ofis ekranındaki kodu yazınız'), oge('small', 'Type the code shown on the office screen'), g, not])]);
+  g.focus();
+}
+function alindi(t) {
+  goster([kart('iyi', [oge('small', saatte(t)), oge('p', 'KODUNUZ ALINDI, GEÇEBİLİRSİNİZ'), oge('small', 'Code received. You may proceed.')]),
+    kart('', [oge('small', 'İnternet gelince bu sayfayı bir kez açınız, kaydınız kendiliğinden gönderilir.'), oge('small', 'When you have internet, open this page once. Your record is sent automatically.'),
+      dugme('Kodu yanlış mı yazdınız? Tekrar yazınız', 'Wrong code? Type it again', kodIste, 'kucuk')])]);
+}
+function dene() {                                // internet geldi mi?
+  if (!KISI || gidiyor || cerceve || $('n').querySelector('[data-bekle]')) return;
+  if (kuyruk().length) return bekleyenGonder();
+  var g = $('n').querySelector('input'); if (g && g.value) return;
+  if (navigator.onLine === false) return;
+  gidiyor = true;
+  iste(U + '?b=1&k=' + S.k, undefined, 15).then(function () { gidiyor = false; if (!kuyruk().length && !(($('n').querySelector('input') || {}).value)) { sayfa(); yetki(); } }, function () { gidiyor = false; });
+}
+function bekleyenGonder() {
+  if (gidiyor || navigator.onLine === false) return;
+  var l = kuyruk(); if (!l.length) return;
+  gidiyor = true;
+  if ($('n').hidden) goster([kart('', [oge('p', 'Kaydınız gönderiliyor…'), oge('small', 'Sending your record…')])]);
+  iste(U, { method: 'POST', body: JSON.stringify({ q: 1, k: S.k, simdi: Date.now(), l: l.map(function (x) { return { t: x.t, kod: x.kod, c: x.c }; }) }) }, 40)
+    .then(function (r) { gidiyor = false; if (!r.l) throw new Error(r.hata || 'cevap'); cevapGeldi(r); })
+    .catch(function () { gidiyor = false; if (!cerceve) netYok(); });
+}
+function cikar(t) { kuyrukYaz(kuyruk().filter(function (x) { return x.t !== t; })); }
+function cevapGeldi(r) {
+  var kotu = [], sor = null;
+  r.l.forEach(function (x) { if (x.ok || x.hata) cikar(x.t); if (x.hata) kotu.push(x); if (x.soru || x.onay) sor = x; });
+  var devam = function () { if (sor) soruSor(sor); else if (kuyruk().length) netYok(); else { sayfa(); yetki(); } };
+  if (!kotu.length) return devam();
+  var k = kart('kotu', [oge('p', kotu.map(function (x) { return saatte(x.t); }).join(', ') + ' kaydınız doğrulanamadı'), oge('small', 'Lütfen yöneticinize haber veriniz, saatinizi yazabilir.'),
+    oge('small', 'Your record could not be verified. Please tell your manager.'), dugme('TAMAM', '', devam)]);
+  k.setAttribute('data-bekle', 1); goster([k]);
+}
+var SORULAR = { 'GECE': ['GECE VARDİYASI', 'Night shift'], 'GÜNDÜZ': ['GÜNDÜZ VARDİYASI', 'Day shift'],
+  'GÜNDÜZ TELAFİ': ['SABAHIN YERİNE (TELAFİ)', 'To make up for this morning'], 'GECE TELAFİ': ['AKŞAMIN YERİNE (TELAFİ)', 'To make up for last night'] };
+function soruSor(x) {
+  function ver(c) { return function () { kuyrukYaz(kuyruk().map(function (y) { if (y.t === x.t) y.c = c; return y; })); $('n').hidden = true; bekleyenGonder(); }; }
+  var l = x.onay ? [oge('p', saatte(x.t) + ' saatinde ÇIKIŞ mı yaptınız?'), oge('small', 'Girişiniz ' + x.onay + '. / Did you check out at ' + saatte(x.t) + '?'),
+    dugme('EVET, ÇIKIŞ YAPTIM', 'Yes, I checked out', ver('EVET')), dugme('HAYIR', 'No', function () { cikar(x.t); if (kuyruk().length) { $('n').hidden = true; bekleyenGonder(); } else { sayfa(); yetki(); } }, 'acik')]
+    : [oge('p', saatte(x.t) + ' için: Neden geldiniz?'), oge('small', 'At ' + saatte(x.t) + ': why did you come?')].concat(x.soru.map(function (s) { return dugme(SORULAR[s][0], SORULAR[s][1], ver(s)); }));
+  var k = kart('', l); k.setAttribute('data-bekle', 1); goster([k]);
+}
+window.addEventListener('message', function (e) {   // asıl sayfadan: açıldı / kod gönderilemedi
+  if (!cerceve || !/^https:\/\/([\w-]+\.)*(googleusercontent|google)\.com$/.test(e.origin) || !e.data) return;
+  if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); yaz('deneme2', /^[A-Za-z0-9]{12}$/.test(e.data.k2) ? e.data.k2 : ''); location.reload(); return; }
+  if (e.data.pkod === 'hazir') acildiMi();
+  if (!KISI) return;
+  if (e.data.pkod === 'hazir') { e.source.postMessage({ pkod: 'burada' }, e.origin); }
+  if (e.data.pkod === 'kod' && /^\d{3}$/.test(e.data.kod) && Math.abs(Date.now() - e.data.t) < 600000 && ekle(e.data.kod, e.data.t, String(e.data.c || ''))) alindi(e.data.t);
+});
+if (DENEME) {
+  $('d').hidden = false;
+  if (al('deneme2')) {                           // grup sohbetini tek telefonda denemek için ikinci kişi
+    $('dK').hidden = false; $('dK').textContent = al('denemeNo') === '2' ? '1. KİŞİ' : '2. KİŞİ';
+    $('dK').onclick = function () { var a = al('deneme'); yaz('deneme', al('deneme2')); yaz('deneme2', a); yaz('denemeNo', al('denemeNo') === '2' ? '1' : '2'); location.reload(); };
+  }
+  $('dC').onclick = function () { kuyrukYaz([]); try { ['deneme', 'deneme2', 'denemeNo'].forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {} location.reload(); };
+  $('dS').onclick = function () {
+    var b = $('dS'); b.disabled = true; kuyrukYaz([]);
+    iste(U, { method: 'POST', body: JSON.stringify({ q: 2, k: S.k }) }, 20).then(function () { location.reload(); }, function () { b.disabled = false; b.textContent = 'İNTERNET YOK'; setTimeout(function () { b.textContent = 'SIFIRLA'; }, 3000); });
+  };
+}
+// iPhone klavye açılınca sayfayı yukarı iter; klavye kapanınca yerine getir
+function yerine() { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }
+if (window.visualViewport) visualViewport.addEventListener('resize', function () { if (visualViewport.height > window.innerHeight - 80) { yerine(); setTimeout(yerine, 300); } });
+var sonAcildi = 0;
+function acildi() {                              // sayfa açıldı: bekleyen bildirimleri okunmuş say
+  if (!U || DENEME || navigator.onLine === false || document.visibilityState !== 'visible' || Date.now() - sonAcildi < 60000) return;
+  sonAcildi = Date.now();
+  fetch(U + '?n=acildi&k=' + (S.k || S.y), { mode: 'no-cors' }).catch(function () {});
+}
+setTimeout(acildi, 4000);
+document.addEventListener('visibilitychange', function () { setTimeout(acildi, 1500); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') gizlendi = Date.now(); else tazele(30); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.pkod === 'bildirim') tazele(3); });
+window.addEventListener('online', dene);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') dene(); });
+setInterval(function () { if (document.visibilityState === 'visible') dene(); }, 15000);
+
+function serit(yazi, dugme, is) {
+  var b = $('b'); b.textContent = ''; b.hidden = !yazi; if (!yazi) return;
+  yazi.split('\n').forEach(function (s, i) { if (i) b.appendChild(document.createElement('br')); b.appendChild(document.createTextNode(s)); });
+  function d(t, c, is) { var x = document.createElement('button'); x.textContent = t; x.className = c; x.onclick = is; b.appendChild(x); }
+  if (dugme) d(dugme, '', is);
+  d('Kapat', 'k', function () { serit(''); });
+}
+var masaustu = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function basla() {
+  if (IOS && !masaustu) { serit('🔔 Bildirim gelsin diye bu sayfayı ana ekrana ekle:\nPaylaş → Ana Ekrana Ekle. Sonra simgeden aç.'); return; }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { serit('Bu telefon bildirimi desteklemiyor.\nTelefonunun alarmını kullan.'); return; }
+  navigator.serviceWorker.register('sw.js').then(function () {
+    if (Notification.permission === 'granted') abone(false);
+    else if (Notification.permission === 'denied') serit('🔕 Bildirim izni kapalı.\nTelefon ayarlarından PRATİKON için bildirimi aç.');
+    else serit('🔔 Mesaj ve sayım haberleri telefonunuza gelsin.\nGet messages on your phone.', 'BİLDİRİMİ AÇ', izin);
+  });
+}
+function izin() {
+  Notification.requestPermission().then(function (c) { if (c === 'granted') abone(true); else serit('Bildirime izin verilmedi. İstersen sayfayı yenileyip tekrar dene.'); });
+}
+function bayt(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+function abone(dene) {
+  if (dene) serit('Bildirim açılıyor…');
+  navigator.serviceWorker.ready.then(function (w) {
+    return w.pushManager.getSubscription().then(function (v) {
+      if (v && al('anahtar') !== ANAHTAR) return v.unsubscribe().then(function () { return null; });
+      return v;
+    }).then(function (v) { return v || w.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bayt(ANAHTAR) }); });
+  }).then(function (v) {
+    yaz('anahtar', ANAHTAR);
+    var j = v.toJSON(), iz = j.endpoint + '|' + (S.k || S.y), gun = new Date().toDateString();
+    if (!dene && al('gonderildi') === iz + gun) return { tamam: true };       // günde bir kez tazelemek yeter
+    return fetch(U, { method: 'POST', body: JSON.stringify({ b: 1, s: 'ekip', k: S.k || S.y, dene: dene ? 1 : 0, abone: { endpoint: j.endpoint, keys: j.keys } }) })
+      .then(function (r) { return r.json(); }).then(function (r) { if (r.tamam) yaz('gonderildi', iz + gun); return r; });
+  }).then(function (r) {
+    if (!dene) return;
+    if (r.tamam) { serit('✓ Bildirim açık. Az sonra bir deneme bildirimi gelecek.'); setTimeout(function () { serit(''); }, 8000); }
+    else serit('Bildirim açılamadı. Tekrar dene.', 'TEKRAR DENE', function () { abone(true); });
+  }).catch(function () { if (dene) serit('Bildirim açılamadı. İnterneti kontrol et.', 'TEKRAR DENE', function () { abone(true); }); });
+}
+</script>
+</body>
+</html>
