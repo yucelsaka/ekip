@@ -38,6 +38,11 @@ document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'man
   #n .kucuk small { color: #5b6475; font-size: 13px; }
   #a { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: #f2f4f7; font-size: 20px; font-weight: 700; } #a small { font-size: 15px; font-weight: 400; color: #5b6475; }
   #a i { width: 38px; height: 38px; border-radius: 50%; border: 4px solid #cdd5e3; border-top-color: #1f3864; animation: don 1s linear infinite; } @keyframes don { to { transform: rotate(360deg); } }
+  #qrO { position: fixed; inset: 0; z-index: 70; background: #000; color: #fff; text-align: center; overflow: hidden; }
+  #qrO video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #qrO i { position: absolute; left: 50%; top: 50%; width: min(72vw, 300px); height: min(72vw, 300px); transform: translate(-50%, -50%); border: 5px solid #4ade80; border-radius: 24px; box-shadow: 0 0 0 200vmax rgba(0,0,0,.5); }
+  #qrO p { position: absolute; left: 12px; right: 12px; top: max(46px, 9vh); margin: 0; font-size: 21px; line-height: 1.35; } #qrO small, #qrO u { display: block; font-size: 15px; font-weight: 400; text-decoration: none; color: #fff; margin-top: 4px; } #qrO u { color: #fde68a; }
+  #qrO button { position: absolute; left: 20px; right: 20px; bottom: max(28px, env(safe-area-inset-bottom)); width: auto; margin: 0; min-height: 54px; border: 0; border-radius: 14px; background: rgba(255,255,255,.22); color: #fff; font: 700 17px -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -47,6 +52,7 @@ document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'man
 <div id="n" hidden></div>
 <div id="a" hidden><i></i>Açılıyor…<small>Loading…</small></div>
 <div id="y" hidden><b>Bağlantı eksik</b><br>Yöneticinden kişisel bağlantını iste.</div>
+<script src="okuyucu.js"></script>
 <script>
 var q = new URLSearchParams(location.search), $ = function (i) { return document.getElementById(i); };
 function al(n) { try { return localStorage.getItem(n) || ''; } catch (e) { return ''; } }
@@ -115,7 +121,14 @@ function netYok() {
   var l = kuyruk();
   if (l.length && Date.now() - l[l.length - 1].t < 1800000) alindi(l[l.length - 1].t); else kodIste();
 }
-function kodIste() {
+function kodIste(neden) {
+  if (al('qr') === '1' && typeof qrOku === 'function') {      // ofis ekranı karekodlu: internetsiz de okutulur
+    var ok = dugme('OKUT', 'Scan the office screen', function () { qrOku(function (kod, n) { if (kod === '') return; var t = Date.now(); if (kod && ekle(kod, t)) { alindi(t); dene(); } else kodIste(n || 'yok'); }); });
+    ok.style.fontSize = '24px'; ok.style.minHeight = '84px';
+    goster([kart('', [oge('p', 'İnternet yok, yine de okutabilirsiniz'), oge('small', 'No internet. You can still scan the office screen.'), ok]
+      .concat(neden ? [oge('small', 'Kameranız açılamadı. Lütfen yöneticinize haber veriniz, saatinizi yazabilir.'), oge('small', 'Your camera did not open. Please tell your manager, who can enter your time.')] : []))]);
+    return;
+  }
   var g = oge('input'), not = oge('small');
   g.type = 'text'; g.inputMode = 'numeric'; g.maxLength = 3; g.autocomplete = 'off'; g.setAttribute('aria-label', 'Kod');
   g.oninput = function () {
@@ -129,9 +142,9 @@ function kodIste() {
   g.focus();
 }
 function alindi(t) {
-  goster([kart('iyi', [oge('small', saatte(t)), oge('p', 'KODUNUZ ALINDI, GEÇEBİLİRSİNİZ'), oge('small', 'Code received. You may proceed.')]),
+  goster([kart('iyi', [oge('small', saatte(t)), oge('p', 'KAYDINIZ ALINDI, GEÇEBİLİRSİNİZ'), oge('small', 'Received. You may proceed.')]),
     kart('', [oge('small', 'İnternet gelince bu sayfayı bir kez açınız, kaydınız kendiliğinden gönderilir.'), oge('small', 'When you have internet, open this page once. Your record is sent automatically.'),
-      dugme('Kodu yanlış mı yazdınız? Tekrar yazınız', 'Wrong code? Type it again', kodIste, 'kucuk')])]);
+    ].concat(al('qr') === '1' ? [] : [dugme('Kodu yanlış mı yazdınız? Tekrar yazınız', 'Wrong code? Type it again', function () { kodIste(); }, 'kucuk')]))]);
 }
 function dene() {                                // internet geldi mi?
   if (!KISI || gidiyor || cerceve || $('n').querySelector('[data-bekle]')) return;
@@ -174,8 +187,9 @@ window.addEventListener('message', function (e) {   // asıl sayfadan: açıldı
   if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); yaz('deneme2', /^[A-Za-z0-9]{12}$/.test(e.data.k2) ? e.data.k2 : ''); location.reload(); return; }
   if (e.data.pkod === 'hazir') acildiMi();
   if (!KISI) return;
-  if (e.data.pkod === 'hazir') { e.source.postMessage({ pkod: 'burada' }, e.origin); }
-  if (e.data.pkod === 'kod' && /^\d{3}$/.test(e.data.kod) && Math.abs(Date.now() - e.data.t) < 600000 && ekle(e.data.kod, e.data.t, String(e.data.c || ''))) alindi(e.data.t);
+  if (e.data.pkod === 'hazir') { if ('qr' in e.data) yaz('qr', e.data.qr ? '1' : '0'); e.source.postMessage({ pkod: 'burada', v: typeof qrOku === 'function' ? 2 : 1 }, e.origin); }
+  if (e.data.pkod === 'okut' && typeof qrOku === 'function') { var ks = e.source, ko = e.origin; qrOku(function (kod, neden) { ks.postMessage({ pkod: 'okundu', kod: kod, neden: neden || '' }, ko); }, !!e.data.dene); }
+  if (e.data.pkod === 'kod' && /^(\d{3}|P[0-9A-F]{16})$/.test(e.data.kod) && Math.abs(Date.now() - e.data.t) < 600000 && ekle(e.data.kod, e.data.t, String(e.data.c || ''))) alindi(e.data.t);
 });
 if (DENEME) {
   $('d').hidden = false;
