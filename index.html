@@ -65,7 +65,7 @@ var DENEME = !!S.y && /^[A-Za-z0-9]{12}$/.test(al('deneme'));
 if (DENEME) S = { a: S.a, k: al('deneme'), y: '' };
 var U = S.a ? 'https://script.google.com/macros/s/' + S.a + '/exec' : '', ANAHTAR = '';
 
-var KISI = !!U && !S.y, cerceve = null, hazir = false, gidiyor = false, bekci = 0, uyari = false;
+var KISI = !!U && !S.y, cerceve = null, OFIS = false, hazir = false, gidiyor = false, bekci = 0, uyari = false;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});   // sayfa internetsiz de açılsın
 
 function sayfa() {                               // asıl sayfa (internet varken)
@@ -73,7 +73,7 @@ function sayfa() {                               // asıl sayfa (internet varken
   if (cerceve) return;
   hazir = false;
   cerceve = document.createElement('iframe');
-  cerceve.src = U + (S.y ? '?y=' + S.y : '?k=' + S.k);
+  cerceve.src = U + (S.y ? '?y=' + S.y : '?k=' + S.k + (OFIS ? '&o=1' : ''));
   cerceve.allow = 'camera; clipboard-write'; cerceve.title = 'PRATİKON';
   document.body.appendChild(cerceve);
   $('a').hidden = false; clearTimeout(bekci);
@@ -187,7 +187,8 @@ window.addEventListener('message', function (e) {   // asıl sayfadan: açıldı
   if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); yaz('deneme2', /^[A-Za-z0-9]{12}$/.test(e.data.k2) ? e.data.k2 : ''); location.reload(); return; }
   if (e.data.pkod === 'hazir') acildiMi();
   if (!KISI) return;
-  if (e.data.pkod === 'hazir') { if ('qr' in e.data) yaz('qr', e.data.qr ? '1' : '0'); e.source.postMessage({ pkod: 'burada', v: typeof qrOku === 'function' ? 2 : 1 }, e.origin); }
+  if (e.data.pkod === 'hazir') { if ('qr' in e.data) yaz('qr', e.data.qr ? '1' : '0'); e.source.postMessage({ pkod: 'burada', v: typeof qrOku === 'function' ? 3 : 1 }, e.origin); }
+  if (e.data.pkod === 'ofis') { OFIS = !!e.data.ac; sayfaKapat(); sayfa(); return; }          // yetkili personel: OFİS İŞLERİ sayfası ve geri
   if (e.data.pkod === 'okut' && typeof qrOku === 'function') { var ks = e.source, ko = e.origin; qrOku(function (kod, neden) { ks.postMessage({ pkod: 'okundu', kod: kod, neden: neden || '' }, ko); }, !!e.data.dene); }
   if (e.data.pkod === 'kod' && /^(\d{3}|P[0-9A-F]{16})$/.test(e.data.kod) && Math.abs(Date.now() - e.data.t) < 600000 && ekle(e.data.kod, e.data.t, String(e.data.c || ''))) alindi(e.data.t);
 });
