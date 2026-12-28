@@ -82,9 +82,17 @@ function sayfa() {                               // asıl sayfa (internet varken
     if (cerceve && !hazir && (uyari = true)) serit('Sayfa açılmadıysa tekrar açınız.\nIf the page did not open, try again.', 'TEKRAR AÇ', function () { serit(''); sayfaKapat(); sayfa(); });
   }, 15000);
 }
-function acildiMi() { hazir = true; clearTimeout(bekci); if (!$('a').hidden) $('a').hidden = true; if (uyari) { uyari = false; serit(''); } }
+function acildiMi() { hazir = true; setTimeout(gitGonder, 0); clearTimeout(bekci); if (!$('a').hidden) $('a').hidden = true; if (uyari) { uyari = false; serit(''); } }
 var gizlendi = 0;
 function tazele(dk) { if (cerceve && gizlendi && Date.now() - gizlendi > dk * 60000) { gizlendi = 0; sayfaKapat(); sayfa(); } }
+/* dokunulan bildirimin ekranı: asıl sayfa hazır olunca ona söylenir */
+var KAYNAK = null, GIT = '', GITT = 0;
+function gitGonder() { if (GIT && KAYNAK && cerceve && hazir) { KAYNAK.s.postMessage({ pkod: 'git', h: GIT }, KAYNAK.o); GIT = ''; } }
+function gitAl(g) { if (!g || !(g.t > GITT) || Date.now() - g.t > 120000 || !/^[A-Z](:[\w-]{1,40})?$/.test(g.h)) return; GITT = g.t; GIT = g.h; gitGonder(); }
+function gitBak() {
+  if (!('caches' in window)) return;
+  caches.open('pratikon-git').then(function (d) { return d.match('git').then(function (c) { if (c) return c.json().then(function (g) { d.delete('git'); gitAl(g); }); }); }).catch(function () {});
+}
 function sayfaKapat() { clearTimeout(bekci); $('a').hidden = true; if (cerceve) { cerceve.remove(); cerceve = null; } }
 function iste(adres, ayar, sn) {                 // cevap gelmezse beklemeyi bırakır
   return new Promise(function (tamam, olmadi) {
@@ -185,7 +193,7 @@ function soruSor(x) {
 window.addEventListener('message', function (e) {   // asıl sayfadan: açıldı / kod gönderilemedi
   if (!cerceve || !/^https:\/\/([\w-]+\.)*(googleusercontent|google)\.com$/.test(e.origin) || !e.data) return;
   if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); yaz('deneme2', /^[A-Za-z0-9]{12}$/.test(e.data.k2) ? e.data.k2 : ''); location.reload(); return; }
-  if (e.data.pkod === 'hazir') acildiMi();
+  if (e.data.pkod === 'hazir') { KAYNAK = { s: e.source, o: e.origin }; acildiMi(); }
   if (!KISI) return;
   if (e.data.pkod === 'hazir') { if ('qr' in e.data) yaz('qr', e.data.qr ? '1' : '0'); e.source.postMessage({ pkod: 'burada', v: typeof qrOku === 'function' ? 3 : 1 }, e.origin); }
   if (e.data.pkod === 'ofis') { OFIS = !!e.data.ac; sayfaKapat(); sayfa(); return; }          // yetkili personel: OFİS İŞLERİ sayfası ve geri
@@ -216,7 +224,8 @@ function acildi() {                              // sayfa açıldı: bekleyen bi
 setTimeout(acildi, 4000);
 document.addEventListener('visibilitychange', function () { setTimeout(acildi, 1500); });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') gizlendi = Date.now(); else tazele(30); });
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.pkod === 'bildirim') tazele(3); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.pkod === 'bildirim') { tazele(3); gitAl(e.data.git); } });
+gitBak(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(gitBak, 300); });
 window.addEventListener('online', dene);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') dene(); });
 setInterval(function () { if (document.visibilityState === 'visible') dene(); }, 15000);

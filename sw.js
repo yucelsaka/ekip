@@ -24,15 +24,17 @@ function iz(d, ne) {
 self.addEventListener('push', function (e) {
   var d = {}; try { d = e.data.json(); } catch (x) {}
   e.waitUntil(self.registration.showNotification(d.b || 'Sayım zamanı', {
-    body: d.m || 'Saymak için dokun.', icon: 'icon-192.png', tag: d.g || 'sayim', renotify: true, vibrate: [300, 150, 300], lang: 'tr', data: { i: d.i, u: d.u }
+    body: d.m || 'Saymak için dokun.', icon: 'icon-192.png', tag: d.g || 'sayim', renotify: true, vibrate: [300, 150, 300], lang: 'tr', data: { i: d.i, u: d.u, h: d.h }
   }).then(function () { return iz(d, 'u'); }));
 });
 self.addEventListener('notificationclick', function (e) {
+  var gt = { h: String((e.notification.data || {}).h || ''), t: Date.now() };      // dokunulan bildirimin ekranı
   e.notification.close();
+  if (gt.h) e.waitUntil(caches.open('pratikon-git').then(function (d) { return d.put('git', new Response(JSON.stringify(gt))); }));   // uygulama kapalıysa açılınca buradan okur
   e.waitUntil(iz(e.notification.data, 'o'));
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (l) {
     var c = l.filter(function (x) { return x.visibilityState === 'visible'; })[0] || l[0], ac = function () { return self.clients.openWindow(self.registration.scope); };
     if (!c) return ac();
-    return c.focus().then(function (p) { (p || c).postMessage({ pkod: 'bildirim' }); }).catch(ac);      // uzun süre arkada kalmış sayfa kendini yeniler
+    return c.focus().then(function (p) { (p || c).postMessage({ pkod: 'bildirim', git: gt }); }).catch(ac);      // uzun süre arkada kalmış sayfa kendini yeniler
   }));
 });
