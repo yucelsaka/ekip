@@ -225,6 +225,21 @@ setTimeout(acildi, 4000);
 document.addEventListener('visibilitychange', function () { setTimeout(acildi, 1500); });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') gizlendi = Date.now(); else tazele(30); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.pkod === 'bildirim') { tazele(3); gitAl(e.data.git); } });
+// simgedeki bildirim sayısı (yalnız yönetici telefonunda) uygulama açılınca silinir
+function rozetSil() {
+  if (document.visibilityState !== 'visible') return;
+  try {
+    if (navigator.clearAppBadge) navigator.clearAppBadge().catch(function () {});
+    if (window.caches) caches.open('pratikon-git').then(function (d) {
+      return d.match('rozet').then(function (c) { return c ? c.text() : '0'; }).then(function (t) {
+        var n = parseInt(t, 10) || 0;                                   // bildirimin kendisine dokunulmadıysa önce liste açılır
+        if (n && S.y) setTimeout(function () { if (Date.now() - GITT > 8000) gitAl({ h: 'L:' + n, t: Date.now() }); }, 1200);
+        return Promise.all([d.delete('rozet'), S.y || DENEME ? d.put('sayi', new Response('1')) : d.delete('sayi')]);
+      });
+    }).catch(function () {});
+  } catch (x) {}
+}
+rozetSil(); document.addEventListener('visibilitychange', rozetSil);
 gitBak(); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(gitBak, 300); });
 window.addEventListener('online', dene);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') dene(); });

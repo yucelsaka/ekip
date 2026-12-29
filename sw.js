@@ -21,8 +21,23 @@ function iz(d, ne) {
   if (!d || !d.i || !/^https:\/\/script\.google\.com\//.test(d.u || '')) return null;
   return fetch(d.u + '?n=' + encodeURIComponent(d.i) + '&d=' + ne, { mode: 'no-cors' }).catch(function () {});
 }
+// uygulama simgesindeki sayı: son açılıştan beri gelen bildirim, yalnız yönetici telefonunda. Uygulama açılınca sayfa sıfırlar
+var SIRA = Promise.resolve();
+function rozet() {
+  if (!self.navigator.setAppBadge) return SIRA;
+  SIRA = SIRA.then(function () { return Promise.all([caches.open('pratikon-git'), self.clients.matchAll({ type: 'window', includeUncontrolled: true })]); }).then(function (r) {
+    if (r[1].some(function (c) { return c.visibilityState === 'visible'; })) return;       // ekran zaten açık
+    return r[0].match('sayi').then(function (izin) { return izin ? r[0].match('rozet') : null; }).then(function (c) { return c === null ? '' : c ? c.text() : '0'; }).then(function (t) {
+      if (t === '') return;                                                               // sayı yalnız yönetici telefonunda
+      var n = (parseInt(t, 10) || 0) + 1;
+      return r[0].put('rozet', new Response(String(n))).then(function () { return self.navigator.setAppBadge(n); });
+    });
+  }).catch(function () {});
+  return SIRA;
+}
 self.addEventListener('push', function (e) {
   var d = {}; try { d = e.data.json(); } catch (x) {}
+  e.waitUntil(rozet());
   e.waitUntil(self.registration.showNotification(d.b || 'Sayım zamanı', {
     body: d.m || 'Saymak için dokun.', icon: 'icon-192.png', tag: d.g || 'sayim', renotify: true, vibrate: [300, 150, 300], lang: 'tr', data: { i: d.i, u: d.u, h: d.h }
   }).then(function () { return iz(d, 'u'); }));
