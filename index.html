@@ -154,7 +154,7 @@ function kodIste(neden) {
     var ok = dugme('OKUT', 'Scan the office screen', function () { qrOku(function (kod, n) { if (kod === '') return; var t = Date.now(); if (kod && ekle(kod, t)) { alindi(t); dene(); } else kodIste(n || 'yok'); }); });
     ok.style.fontSize = '24px'; ok.style.minHeight = '84px';
     goster([kart('', [oge('p', 'Telefonunuzun interneti yok, yine de okutabilirsiniz'), oge('small', 'Your phone has no internet. You can still scan.'), ok]
-      .concat(neden ? [] : adimlar([['OKUT\'a dokunup ofis ekranını okutunuz.', 'Tap OKUT and scan the office screen.'], ['Kaydınız telefonunuzda saklanır, içeri geçebilirsiniz.', 'Your record is kept on your phone. You may go in.'], ['Telefonunuza internet gelince bu uygulamayı bir kez açınız, kaydınız kendiliğinden gönderilir.', 'When your phone has internet, open this app once. The record is sent automatically.']]))
+      .concat(neden ? [] : adimlar([['OKUT\'a dokunup ofis ekranını okutunuz.', 'Tap OKUT and scan the office screen.'], ['Kaydınız saatiyle birlikte telefonunuzda saklanır.', 'Your record and its time are kept on your phone.'], ['Telefonunuza internet gelince bu uygulamayı bir kez açınız, kaydınız kendiliğinden gönderilir.', 'When your phone has internet, open this app once. The record is sent automatically.']]))
       .concat(neden ? [oge('small', 'Kameranız açılamadı. Lütfen yöneticinize haber veriniz, saatinizi yazabilir.'), oge('small', 'Your camera did not open. Please tell your manager, who can enter your time.')] : []))]);
     return;
   }
