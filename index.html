@@ -130,9 +130,19 @@ function saatte(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) 
 function yonNetYok() {
   goster([kart('', [oge('p', 'Telefonunun interneti çalışmıyor'), oge('small', 'Maaş ve kayıtlar internetten geldiği için bu sayfa şu an açılamıyor.')].concat(
     adimlar([['Telefonunun wifi\'sini ya da mobil verisini aç.'], ['Açıksa paketin bitmiş ya da çekmiyor olabilir, başka bir wifi\'ye bağlan.'], ['İnternet gelince sayfa kendiliğinden açılır.']]),
-    [dugme('TEKRAR DENE', '', yonDene)]))]);
+    [dugme('TEKRAR DENE', '', function () { yonDene(1); }), oge('small')]))]);
+  $('n').querySelector('.kart').lastChild.style.cssText = 'margin-top:10px;min-height:20px;font-size:15px;color:#b42318';
 }
-function yonDene() { if (KISI || cerceve || !S.y || $('n').hidden) return; $('n').hidden = true; sayfa(); yetki(); }
+/* önce yoklar, internet varsa sayfayı açar; yoksa ekran değişmez, denediği yazar */
+function yonDene(elle) {
+  if (KISI || cerceve || !S.y || $('n').hidden || gidiyor) return;
+  var b = $('n').querySelector('button'), y = $('n').querySelector('.kart').lastChild; gidiyor = true;
+  if (elle === 1) { b.disabled = true; b.textContent = 'DENENİYOR…'; y.textContent = ''; }
+  var son = function (yok) { gidiyor = false; b.disabled = false; b.textContent = 'TEKRAR DENE'; if (yok && elle === 1) y.textContent = saatte(Date.now()) + ' denendi, internet hâlâ yok.'; };
+  iste(U + '?b=1&k=' + S.y, undefined, 12).then(function () { son(); $('n').hidden = true; sayfa(); yetki(); }, function () { setTimeout(function () { son(1); }, elle === 1 ? 700 : 0); });
+}
+setInterval(function () { if (document.visibilityState === 'visible') yonDene(); }, 10000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(yonDene, 800); });
 window.addEventListener('online', yonDene);
 /* bağlantısı kapatılan kişi: telefonda kalan bilgiler ve bildirim izni silinir */
 function kapandi() {
