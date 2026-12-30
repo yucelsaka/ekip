@@ -107,7 +107,7 @@ else if (kuyruk().length) { bekleyenGonder(); }
 else { sayfa(); yetki(); }
 function yetki() {
   iste(U + '?b=1&k=' + (S.k || S.y), undefined, 15).then(function (r) { if (r.izin && r.anahtar && !ANAHTAR) { ANAHTAR = r.anahtar; basla(); } })
-    .catch(function () { if (KISI && !hazir) netYok(); });
+    .catch(function () { if (hazir) return; if (KISI) netYok(); else yonNetYok(); });
 }
 
 /* ---- İNTERNET YOKKEN: kod telefonda bekler, internet gelince kendiliğinden gönderilir */
@@ -125,6 +125,13 @@ function dugme(tr, en, is, sinif) { var d = oge('button', tr, sinif); if (en) d.
 function goster(l) { serit(''); sayfaKapat(); var n = $('n'); n.textContent = ''; l.forEach(function (x) { n.appendChild(x); }); n.hidden = false; }
 function saatte(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 
+/* yönetici sayfası internetsiz açılmaz: boş ekran yerine söyler, internet gelince kendiliğinden açar */
+function yonNetYok() {
+  goster([kart('', [oge('p', 'İnternet yok'), oge('small', 'Bu sayfa maaş ve kayıtları internetten getirir, internetsiz açılmaz. İnternet gelince kendiliğinden açılır.'),
+    dugme('TEKRAR DENE', '', yonDene)])]);
+}
+function yonDene() { if (KISI || cerceve || !S.y || $('n').hidden) return; $('n').hidden = true; sayfa(); yetki(); }
+window.addEventListener('online', yonDene);
 /* bağlantısı kapatılan kişi: telefonda kalan bilgiler ve bildirim izni silinir */
 function kapandi() {
   yaz('kapandi', S.k); serit(''); ANAHTAR = '';
