@@ -125,7 +125,15 @@ function dugme(tr, en, is, sinif) { var d = oge('button', tr, sinif); if (en) d.
 function goster(l) { serit(''); sayfaKapat(); var n = $('n'); n.textContent = ''; l.forEach(function (x) { n.appendChild(x); }); n.hidden = false; }
 function saatte(t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
 
+/* bağlantısı kapatılan kişi: telefonda kalan bilgiler ve bildirim izni silinir */
+function kapandi() {
+  yaz('kapandi', S.k); serit(''); ANAHTAR = '';
+  try { ['kuyruk', 'gonderildi', 'anahtar', 'qr'].forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {}
+  if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(function (w) { return w && w.pushManager && w.pushManager.getSubscription(); }).then(function (v) { if (v) return v.unsubscribe(); }).catch(function () {});
+  if (window.caches) caches.delete('pratikon-git').catch(function () {});
+}
 function netYok() {
+  if (S.k && al('kapandi') === S.k) return goster([kart('', [oge('p', 'Bu bağlantı kapatıldı'), oge('small', 'This link has been closed.'), oge('small', 'Bu simgeyi telefonunuzdan silebilirsiniz. / You can remove this icon.')])]);
   var l = kuyruk();
   if (l.length && Date.now() - l[l.length - 1].t < 1800000) alindi(l[l.length - 1].t); else kodIste();
 }
@@ -195,7 +203,8 @@ window.addEventListener('message', function (e) {   // asıl sayfadan: açıldı
   if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); yaz('deneme2', /^[A-Za-z0-9]{12}$/.test(e.data.k2) ? e.data.k2 : ''); location.reload(); return; }
   if (e.data.pkod === 'hazir') { KAYNAK = { s: e.source, o: e.origin }; acildiMi(); }
   if (!KISI) return;
-  if (e.data.pkod === 'hazir') { if ('qr' in e.data) yaz('qr', e.data.qr ? '1' : '0'); e.source.postMessage({ pkod: 'burada', v: typeof qrOku === 'function' ? 3 : 1 }, e.origin); }
+  if (e.data.pkod === 'kapali') { acildiMi(); if (!DENEME) kapandi(); return; }
+  if (e.data.pkod === 'hazir') { if (al('kapandi')) yaz('kapandi', ''); if ('qr' in e.data) yaz('qr', e.data.qr ? '1' : '0'); e.source.postMessage({ pkod: 'burada', v: typeof qrOku === 'function' ? 3 : 1 }, e.origin); }
   if (e.data.pkod === 'ofis') { OFIS = !!e.data.ac; sayfaKapat(); sayfa(); return; }          // yetkili personel: OFİS İŞLERİ sayfası ve geri
   if (e.data.pkod === 'okut' && typeof qrOku === 'function') { var ks = e.source, ko = e.origin; qrOku(function (kod, neden) { ks.postMessage({ pkod: 'okundu', kod: kod, neden: neden || '' }, ko); }, !!e.data.dene); }
   if (e.data.pkod === 'kod' && /^(\d{3}|P[0-9A-F]{16})$/.test(e.data.kod) && Math.abs(Date.now() - e.data.t) < 600000 && ekle(e.data.kod, e.data.t, String(e.data.c || ''))) alindi(e.data.t);
