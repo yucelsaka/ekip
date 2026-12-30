@@ -74,7 +74,7 @@ function sayfa() {                               // asıl sayfa (internet varken
   hazir = false;
   cerceve = document.createElement('iframe');
   cerceve.src = U + (S.y ? '?y=' + S.y : '?k=' + S.k + (OFIS ? '&o=1' : ''));
-  cerceve.allow = 'camera; clipboard-write'; cerceve.title = 'PRATİKON';
+  cerceve.allow = 'camera; clipboard-write; web-share'; cerceve.title = 'PRATİKON';
   document.body.appendChild(cerceve);
   $('a').hidden = false; clearTimeout(bekci);
   bekci = setTimeout(function () {               // beyaz ekranda kalınmasın
