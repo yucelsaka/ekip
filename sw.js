@@ -1,13 +1,13 @@
 // PRATİKON sayım bildirimi
 // sayfa telefonda saklanır, internet yokken de açılır
-var DEPO = 'pratikon-3', DOSYA = ['./', 'okuyucu.js', 'icon-192.png', 'manifest.json', 'manifest-ios.json'];
-self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(DEPO).then(function (d) { return d.addAll(DOSYA); })); });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+var DEPO = 'pratikon-4', DOSYA = ['./', 'okuyucu.js', 'icon-192.png', 'manifest.json', 'manifest-ios.json'];
+self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(DEPO).then(function (d) { return d.addAll(DOSYA.map(function (x) { return new Request(x, { cache: 'reload' }); })); })); });
+self.addEventListener('activate', function (e) { e.waitUntil(Promise.all([self.clients.claim(), caches.keys().then(function (l) { return Promise.all(l.filter(function (x) { return /^pratikon-\d+$/.test(x) && x !== DEPO; }).map(function (x) { return caches.delete(x); })); })])); });
 self.addEventListener('fetch', function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin) return;
   var ana = r.mode === 'navigate', ad = ana ? './' : r;          // kişisel bağlantı depoya yazılmaz
-  var ag = fetch(r).then(function (c) {
+  var ag = (ana ? fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(r)).then(function (c) {          // sayfa hep tazesinden sorulur
     if (c.ok) { var k = c.clone(); e.waitUntil(caches.open(DEPO).then(function (d) { return d.put(ana ? './' : u.pathname, k); })); }
     return c;
   });

@@ -67,7 +67,7 @@ if (DENEME) S = { a: S.a, k: al('deneme'), y: '' };
 var U = S.a ? 'https://script.google.com/macros/s/' + S.a + '/exec' : '', ANAHTAR = '';
 
 var KISI = !!U && !S.y, cerceve = null, OFIS = false, hazir = false, gidiyor = false, bekci = 0, uyari = false;
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});   // sayfa internetsiz de açılsın
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});   // sayfa internetsiz de açılsın
 
 function sayfa() {                               // asıl sayfa (internet varken)
   $('n').hidden = true;
@@ -102,7 +102,7 @@ function iste(adres, ayar, sn) {                 // cevap gelmezse beklemeyi bı
   });
 }
 if (!U) $('y').hidden = false;
-else if (!KISI) { sayfa(); yetki(); }
+else if (!KISI) { if (navigator.onLine === false) yonNetYok(); else { sayfa(); yetki(); } }
 else if (navigator.onLine === false) netYok();
 else if (kuyruk().length) { bekleyenGonder(); }
 else { sayfa(); yetki(); }
