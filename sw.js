@@ -1,6 +1,6 @@
 // PRATİKON sayım bildirimi
 // sayfa telefonda saklanır, internet yokken de açılır
-var DEPO = 'pratikon-5', DOSYA = ['./', 'okuyucu.js', 'qrcode.js', 'icon-192.png', 'manifest.json', 'manifest-ios.json'];
+var DEPO = 'pratikon-6', DOSYA = ['./', 'okuyucu.js', 'icon-192.png', 'manifest.json', 'manifest-ios.json'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(DEPO).then(function (d) { return d.addAll(DOSYA.map(function (x) { return new Request(x, { cache: 'reload' }); })); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(Promise.all([self.clients.claim(), caches.keys().then(function (l) { return Promise.all(l.filter(function (x) { return /^pratikon-\d+$/.test(x) && x !== DEPO; }).map(function (x) { return caches.delete(x); })); })])); });
 self.addEventListener('fetch', function (e) {
