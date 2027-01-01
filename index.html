@@ -105,7 +105,7 @@ function sayfa() {                               // asıl sayfa (internet varken
   }, 15000);
 }
 function acildiMi() { hazir = true; setTimeout(gitGonder, 0); clearTimeout(bekci); if (!$('a').hidden) $('a').hidden = true; if (uyari) { uyari = false; serit(''); } }
-var gizlendi = 0;
+var gizlendi = 0, SURUM = '';                     // SURUM: aynı sürüm için sayfa iki kez yenilenmez
 function tazele(dk) { if (cerceve && gizlendi && Date.now() - gizlendi > dk * 60000) { gizlendi = 0; sayfaKapat(); sayfa(); } }
 /* dokunulan bildirimin ekranı: asıl sayfa hazır olunca ona söylenir */
 var KAYNAK = null, GIT = '', GITT = 0;
@@ -246,6 +246,7 @@ window.addEventListener('message', function (e) {   // asıl sayfadan: açıldı
   if (!cerceve || !/^https:\/\/([\w-]+\.)*(googleusercontent|google)\.com$/.test(e.origin) || !e.data) return;
   if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); yaz('deneme2', /^[A-Za-z0-9]{12}$/.test(e.data.k2) ? e.data.k2 : ''); location.reload(); return; }
   if (e.data.pkod === 'hazir') { KAYNAK = { s: e.source, o: e.origin }; acildiMi(); }
+  if (S.y && e.data.pkod === 'yeniden' && hazir) { if (SURUM === e.data.s) return; SURUM = e.data.s; GIT = /^T:\w{1,8}$/.test(e.data.h) ? e.data.h : ''; sayfaKapat(); sayfa(); return; }      // yeni sürüm: sayfa kapatıp açmadan gelir
   if (S.y && e.data.pkod === 'notYaz') yaz('notum', String(e.data.t || '').slice(0, 1500));
   if (S.y && (e.data.pkod === 'hazir' || e.data.pkod === 'notYaz')) e.source.postMessage({ pkod: 'not', t: al('notum') }, e.origin);
   if (!KISI) return;
