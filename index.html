@@ -15,6 +15,14 @@
 // iPhone, simgeyi eklerken açık olan adresi (kişisel bağlantı) saklar; Android'de bağlantı telefonda tutulur
 var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'manifest.json') + '">');
+// yönetici sayfası koyu: açılırken de koyu dursun, göz almasın
+(function () {
+  var y = /[?&]y=\w{6,40}/.test(location.search); try { y = y || !!JSON.parse(localStorage.getItem('kapi') || '{}').y; if (localStorage.getItem('deneme')) y = false; } catch (e) {}
+  if (!y || /[?&]k=\w/.test(location.search)) return;
+  document.documentElement.className = 'koyu';
+  document.querySelector('meta[name=theme-color]').content = '#0f172a';
+  if (IOS) document.write('<link rel="apple-touch-startup-image" href="acilis-1170.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)">');
+})();
 </script>
 <style>
   * { box-sizing: border-box; }
@@ -44,6 +52,11 @@ document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'man
   #qrO i { position: absolute; left: 50%; top: 50%; width: min(72vw, 300px); height: min(72vw, 300px); transform: translate(-50%, -50%); border: 5px solid #4ade80; border-radius: 24px; box-shadow: 0 0 0 200vmax rgba(0,0,0,.5); }
   #qrO p { position: absolute; left: 12px; right: 12px; top: max(46px, 9vh); margin: 0; font-size: 21px; line-height: 1.35; } #qrO small, #qrO u { display: block; font-size: 15px; font-weight: 400; text-decoration: none; color: #fff; margin-top: 4px; } #qrO u { color: #fde68a; }
   #qrO button { position: absolute; left: 20px; right: 20px; bottom: max(28px, env(safe-area-inset-bottom)); width: auto; margin: 0; min-height: 54px; border: 0; border-radius: 14px; background: rgba(255,255,255,.22); color: #fff; font: 700 17px -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+  html.koyu { background: #0f172a; color-scheme: dark; } .koyu body, .koyu #a { background: #0f172a; color: #e2e8f0; } .koyu #a small { color: #94a3b8; } .koyu #a i { border-color: #24344f; border-top-color: #60a5fa; }
+  #s { position: absolute; left: 22px; right: 22px; top: calc(env(safe-area-inset-top) + 56px); text-align: left; font-weight: 400; } #s h1 { margin: 0; font-size: 30px; line-height: 1.2; color: #e2e8f0; } #s p { margin: 4px 0 26px; font-size: 16px; color: #94a3b8; }
+  .koyu #a { justify-content: flex-end; padding-bottom: 110px; font-size: 17px; color: #94a3b8; }
+  .koyu iframe { background: #0f172a; color-scheme: light; } .koyu #b { background: #1e293b; }
+  .koyu #n .kart { background: #1e293b; } .koyu #n small { color: #94a3b8; } .koyu #n ol { border-color: #334155; } .koyu #n button { background: #2563eb; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -51,7 +64,7 @@ document.write('<link rel="manifest" href="' + (IOS ? 'manifest-ios.json' : 'man
 <div id="d" hidden><b>DENEME</b><span>kayda geçmez</span><button id="dK" hidden></button><button id="dS">SIFIRLA</button><button id="dC">ÇIK</button></div>
 <div id="b" hidden></div>
 <div id="n" hidden></div>
-<div id="a" hidden><i></i>Açılıyor…<small>Loading…</small></div>
+<div id="a" hidden><div id="s" hidden></div><i></i>Açılıyor…<small>Loading…</small></div>
 <div id="y" hidden><b>Bağlantı eksik</b><br>Yöneticinden kişisel bağlantını iste.</div>
 <script src="okuyucu.js"></script>
 <script>
@@ -69,6 +82,14 @@ var U = S.a ? 'https://script.google.com/macros/s/' + S.a + '/exec' : '', ANAHTA
 var KISI = !!U && !S.y, cerceve = null, OFIS = false, hazir = false, gidiyor = false, bekci = 0, uyari = false;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {});   // sayfa internetsiz de açılsın
 
+/* yönetici açılışı: selam ve tarih */
+function selam() {
+  if (!S.y) return;
+  var d = new Date(), h = d.getHours(), s = $('s'); s.textContent = '';
+  s.appendChild(oge('h1', h < 5 ? 'İyi geceler' : h < 11 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar'));
+  s.appendChild(oge('p', d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + ' ' + d.toLocaleDateString('tr-TR', { weekday: 'long' })));
+  s.hidden = false; $('a').lastElementChild.hidden = true;
+}
 function sayfa() {                               // asıl sayfa (internet varken)
   $('n').hidden = true;
   if (cerceve) return;
@@ -77,7 +98,7 @@ function sayfa() {                               // asıl sayfa (internet varken
   cerceve.src = U + (S.y ? '?y=' + S.y : '?k=' + S.k + (OFIS ? '&o=1' : ''));
   cerceve.allow = 'camera; clipboard-write; web-share'; cerceve.title = 'PRATİKON';
   document.body.appendChild(cerceve);
-  $('a').hidden = false; clearTimeout(bekci);
+  selam(); $('a').hidden = false; clearTimeout(bekci);
   bekci = setTimeout(function () {               // beyaz ekranda kalınmasın
     $('a').hidden = true;
     if (cerceve && !hazir && (uyari = true)) serit('Sayfa açılmadıysa tekrar açınız.\nIf the page did not open, try again.', 'TEKRAR AÇ', function () { serit(''); sayfaKapat(); sayfa(); });
@@ -225,6 +246,8 @@ window.addEventListener('message', function (e) {   // asıl sayfadan: açıldı
   if (!cerceve || !/^https:\/\/([\w-]+\.)*(googleusercontent|google)\.com$/.test(e.origin) || !e.data) return;
   if (e.data.pkod === 'deneme' && S.y && /^[A-Za-z0-9]{12}$/.test(e.data.k)) { yaz('deneme', e.data.k); yaz('deneme2', /^[A-Za-z0-9]{12}$/.test(e.data.k2) ? e.data.k2 : ''); location.reload(); return; }
   if (e.data.pkod === 'hazir') { KAYNAK = { s: e.source, o: e.origin }; acildiMi(); }
+  if (S.y && e.data.pkod === 'notYaz') yaz('notum', String(e.data.t || '').slice(0, 1500));
+  if (S.y && (e.data.pkod === 'hazir' || e.data.pkod === 'notYaz')) e.source.postMessage({ pkod: 'not', t: al('notum') }, e.origin);
   if (!KISI) return;
   if (e.data.pkod === 'kapali') { acildiMi(); if (!DENEME) kapandi(); return; }
   if (e.data.pkod === 'hazir') { if (al('kapandi')) yaz('kapandi', ''); if ('qr' in e.data) yaz('qr', e.data.qr ? '1' : '0'); e.source.postMessage({ pkod: 'burada', v: typeof qrOku === 'function' ? 3 : 1 }, e.origin); }

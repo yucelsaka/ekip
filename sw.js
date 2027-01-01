@@ -1,6 +1,6 @@
 // PRATİKON sayım bildirimi
 // sayfa telefonda saklanır, internet yokken de açılır
-var DEPO = 'pratikon-6', DOSYA = ['./', 'okuyucu.js', 'icon-192.png', 'manifest.json', 'manifest-ios.json'];
+var DEPO = 'pratikon-7', DOSYA = ['./', 'okuyucu.js', 'icon-192.png', 'manifest.json', 'manifest-ios.json'];
 self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(DEPO).then(function (d) { return d.addAll(DOSYA.map(function (x) { return new Request(x, { cache: 'reload' }); })); })); });
 self.addEventListener('activate', function (e) { e.waitUntil(Promise.all([self.clients.claim(), caches.keys().then(function (l) { return Promise.all(l.filter(function (x) { return /^pratikon-\d+$/.test(x) && x !== DEPO; }).map(function (x) { return caches.delete(x); })); })])); });
 self.addEventListener('fetch', function (e) {
@@ -11,7 +11,7 @@ self.addEventListener('fetch', function (e) {
     if (c.ok) { var k = c.clone(); e.waitUntil(caches.open(DEPO).then(function (d) { return d.put(ana ? './' : u.pathname, k); })); }
     return c;
   });
-  var bekle = new Promise(function (t) { setTimeout(t, 4000); });
+  var bekle = new Promise(function (t) { setTimeout(t, ana ? 900 : 4000); });
   e.respondWith(Promise.race([ag, bekle]).catch(function () {}).then(function (c) {
     return c && c.ok ? c : caches.match(ana ? './' : u.pathname).then(function (s) { return s || c || ag; });
   }));
